@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Laser Asset Control</title>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:linear-gradient(to bottom right,#111827,#1f2937);
+    color:white;
+    padding:20px;
+}
+
+/* HEADER */
+
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+}
+
+.header h1{
+    color:#00d4ff;
+}
+
+.header span{
+    color:orange;
+}
+
+/* DASHBOARD */
+
+.dashboard{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:15px;
+    margin-bottom:25px;
+}
+
+.card{
+    background:#1f2937;
+    padding:20px;
+    border-radius:15px;
+    border:1px solid #374151;
+    box-shadow:0 0 10px rgba(0,212,255,0.2);
+    transition:0.3s;
+}
+
+.card:hover{
+    transform:translateY(-5px);
+}
+
+.card h2{
+    font-size:35px;
+    margin-top:10px;
+}
+
+.card i{
+    font-size:28px;
+    color:#00d4ff;
+}
+
+/* SECTION */
+
+.section{
+    background:#1f2937;
+    padding:20px;
+    border-radius:15px;
+    border:1px solid #374151;
+    margin-bottom:25px;
+}
+
+.section h2{
+    margin-bottom:15px;
+    color:#00d4ff;
+}
+
+/* FORM */
+
+.form-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:10px;
+}
+
+input,select,button,textarea{
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    outline:none;
+}
+
+input,select,textarea{
+    background:#374151;
+    color:white;
+}
+
+button{
+    background:#00d4ff;
+    color:black;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    background:#00a6c7;
+    transform:scale(1.03);
+}
+
+/* TABLE */
+
+table{
+    width:100%;
+    min-width:700px;
+    border-collapse:collapse;
+    margin-top:15px;
+}
+
+table th{
+    background:#00d4ff;
+    color:black;
+    padding:12px;
+}
+
+table td{
+    background:#374151;
+    padding:10px;
+    text-align:center;
+    border-bottom:1px solid #4b5563;
+}
+
+table tr:hover td{
+    background:#4b5563;
+}
+
+/* STATUS */
+
+.status-aman{
+    color:lime;
+    font-weight:bold;
+}
+
+.status-pinjam{
+    color:yellow;
+    font-weight:bold;
+}
+
+.status-rusak{
+    color:red;
+    font-weight:bold;
+}
+
+/* CHAT */
+
+.chat-box{
+    max-height:300px;
+    overflow-y:auto;
+    margin-top:15px;
+}
+
+.chat-item{
+    background:#374151;
+    padding:12px;
+    border-radius:10px;
+    margin-bottom:10px;
+}
+
+.chat-item h4{
+    color:#00d4ff;
+    margin-bottom:5px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:768px){
+
+    .header{
+        flex-direction:column;
+        gap:10px;
+        text-align:center;
+    }
+
+}
+
+.section{
+    overflow-x:auto;
+}
+
+.table-wrapper{
+    overflow-x:auto;
+}
+
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+
+<div class="header">
+    <h1><i class="fa-solid fa-laptop"></i> Laser Asset Control</h1>
+    <span>Supervisor : Charel Junior</span>
+</div>
+
+<!-- DASHBOARD -->
+
+<div class="dashboard">
+
+    <div class="card">
+        <i class="fa-solid fa-box"></i>
+        <p>Total Asset</p>
+        <h2 id="totalAsset">0</h2>
+    </div>
+
+    <div class="card">
+        <i class="fa-solid fa-building"></i>
+        <p>PT Bunder</p>
+        <h2 id="bunderCount">0</h2>
+    </div>
+
+    <div class="card">
+        <i class="fa-solid fa-warehouse"></i>
+        <p>PT Gebang</p>
+        <h2 id="gebangCount">0</h2>
+    </div>
+
+    <div class="card">
+        <i class="fa-solid fa-right-left"></i>
+        <p>Barang Dipinjam</p>
+        <h2 id="pinjamCount">0</h2>
+    </div>
+
+</div>
+
+<!-- FORM ASSET -->
+
+<div class="section">
+
+<h2>Input Asset</h2> 
+
+<div class="form-grid">
+
+<input type="text" id="namaBarang" placeholder="Nama Barang">
+
+<select id="lokasiBarang">
+<option value="Bunder">PT Bunder</option>
+<option value="Gebang">PT Gebang</option>
+</select>
+
+<select id="statusBarang">
+<option value="Aman">Aman</option>
+<option value="Dipinjam">Dipinjam</option>
+<option value="Rusak">Rusak</option>
+</select>
+
+<input type="text" id="picBarang" placeholder="PIC">
+
+<button type="button" onclick="tambahAsset()">Tambah Asset</button>
+
+
+
+</div>
+
+<div class="table-wrapper">
+
+<table id="assetTable">
+
+<thead>
+<tr>
+<th>No</th>
+<th>Nama Barang</th>
+<th>Lokasi</th>
+<th>Status</th>
+<th>PIC</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody></tbody>
+
+</table>
+</div>
+
+</div>
+
+<!-- FORM PEMINJAMAN -->
+
+<div class="section">
+
+<h2>Form Peminjaman Barang</h2>
+
+<div class="form-grid">
+
+<input type="text" id="pinjamBarang" placeholder="Nama Barang">
+
+<input type="number" id="jumlahPinjam" min="1" placeholder="Jumlah">
+
+<select id="dariPT">
+<option value="Bunder">Dari Bunder</option>
+<option value="Gebang">Dari Gebang</option>
+</select>
+
+<select id="kePT">
+<option value="Gebang">Ke Gebang</option>
+<option value="Bunder">Ke Bunder</option>
+</select>
+
+<input type="text" id="pinjamPIC" placeholder="PIC">
+
+<button type="button" onclick="tambahHistory()">Pinjamkan</button>
+
+</div>
+
+<div class="table-wrapper">
+
+<table id="historyTable">
+
+<thead>
+<tr>
+<th>Tanggal</th>
+<th>Barang</th>
+<th>Jumlah</th>
+<th>Dari</th>
+<th>Ke</th>
+<th>PIC</th>
+</tr>
+</thead>
+
+<tbody></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<!-- CHAT TEAM -->
+
+<div class="section">
+
+<h2>Pesan Team Laser</h2>
+
+<div class="form-grid">
+
+<select id="chatNama">
+<option value="CASIR">CASIR</option>
+<option value="AZIS">AZIS</option>
+<option value="RIKO">RIKO</option>
+</select>
+
+<textarea id="chatPesan" placeholder="Tinggalkan pesan..."></textarea>
+
+<button type="button" onclick="kirimPesan()">Kirim Pesan</button>
+
+</div>
+
+<div class="chat-box" id="chatBox"></div>
+
+</div>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+  getDatabase,
+  ref,
+  push,
+  onValue,
+  serverTimestamp,
+  remove,
+  update
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+/* CONFIG FIREBASE */
+const firebaseConfig = {
+  apiKey: "AIzaSyACe8_LhChwhVF-Uy3lN3TL_q6MkdCbuk0",
+  authDomain: "laser-asset-control-f3e0f.firebaseapp.com",
+  databaseURL: "https://laser-asset-control-f3e0f-default-rtdb.firebaseio.com",
+  projectId: "laser-asset-control-f3e0f",
+  storageBucket: "laser-asset-control-f3e0f.firebasestorage.app",
+  messagingSenderId: "916873431581",
+  appId: "1:916873431581:web:379884041decb4169e14f4",
+  measurementId: "G-3G5ZY77K9J"
+};
+
+/* CONNECT FIREBASE */
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+'use strict';
+
+/* DATA */
+
+/* SECURITY */
+
+function escapeHTML(text){
+
+    if(typeof text !== 'string'){
+        return '';
+    }
+
+    return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+let assetList = [];
+let totalAsset = 0;
+let totalBunder = 0;
+let totalGebang = 0;
+let totalPinjam = 0;
+
+/* TAMBAH ASSET */
+
+function tambahAsset(){
+
+    const nama = document.getElementById('namaBarang').value.trim();
+    const lokasi = document.getElementById('lokasiBarang').value;
+    const status = document.getElementById('statusBarang').value;
+    const pic = document.getElementById('picBarang').value.trim();
+    if(nama === '' || pic === ''){
+        alert('Lengkapi data!');
+        return;
+    }
+
+    const cleanNama = nama.toLowerCase().trim();
+
+    if(assetList.includes(cleanNama)){
+alert('Asset sudah ada!');
+return;
+}
+
+assetList.push(cleanNama);
+
+push(ref(db, 'assets'), {
+   nama,
+   lokasi,
+   status,
+   pic
+});
+
+console.log("Asset masuk");
+
+document.getElementById('namaBarang').value = '';
+document.getElementById('picBarang').value = '';
+
+
+}
+
+/* UPDATE DASHBOARD */
+
+function updateDashboard(){
+
+    document.getElementById('totalAsset').innerText = totalAsset;
+    document.getElementById('bunderCount').innerText = totalBunder;
+    document.getElementById('gebangCount').innerText = totalGebang;
+    document.getElementById('pinjamCount').innerText = totalPinjam;
+
+}
+
+/* HISTORY */
+
+function tambahHistory(){
+
+    const barang = document.getElementById('pinjamBarang').value.trim();
+    const jumlah = Number(document.getElementById('jumlahPinjam').value);
+    const dari = document.getElementById('dariPT').value;
+    const ke = document.getElementById('kePT').value;
+    const pic = document.getElementById('pinjamPIC').value.trim();
+    
+
+    if(barang === '' || jumlah === 0 || isNaN(jumlah) || pic === ''){
+        alert('Lengkapi data peminjaman!');
+        return;
+    }
+
+    if(dari === ke){
+    alert('PT asal dan tujuan tidak boleh sama!');
+    return;
+    }
+
+    if(jumlah <= 0){
+    alert('Jumlah harus lebih dari 0!');
+    return;
+    }
+
+    if(jumlah > 100){
+    alert('Jumlah terlalu besar!');
+    return;
+    }
+
+    push(ref(db, 'history'), {
+    tanggal: serverTimestamp(),
+    barang,
+    jumlah,
+    dari,
+    ke,
+    pic
+});
+    
+document.getElementById('pinjamBarang').value = '';
+document.getElementById('jumlahPinjam').value = '';
+document.getElementById('pinjamPIC').value = '';
+
+}
+
+/* CHAT */
+
+function kirimPesan(){
+
+    const nama = document.getElementById('chatNama').value;
+    const pesan = document.getElementById('chatPesan').value.trim();
+
+    if(pesan === ''){
+        alert('Pesan kosong!');
+        return;
+    }
+
+    const jam = new Date().toLocaleTimeString();
+
+    push(ref(db, 'chat'), {
+        nama,
+        pesan,
+        jam
+    });
+
+    document.getElementById('chatPesan').value = '';
+
+}
+
+/* DELETE ASSET */
+
+function hapusAsset(id){
+
+    const yakin = confirm('Hapus asset ini?');
+
+    if(!yakin) return;
+
+    remove(ref(db, 'assets/' + id));
+
+}
+
+/* EDIT ASSET */
+
+function editAsset(id){
+
+    const namaBaru = prompt('Nama Asset Baru');
+
+    if(!namaBaru) return;
+
+    update(ref(db, 'assets/' + id), {
+        nama: namaBaru
+    });
+
+}
+
+/* TAMBAHAN INI */
+/* REALTIME ASSET */
+
+onValue(ref(db, 'assets'), (snapshot) => {
+
+    const data = snapshot.val();
+
+    const table = document.querySelector('#assetTable tbody');
+
+    table.innerHTML = '';
+
+    totalAsset = 0;
+    totalBunder = 0;
+    totalGebang = 0;
+    totalPinjam = 0;
+
+    assetList = [];
+
+    let no = 1;
+
+    if(data){
+
+    for(const id in data){
+
+    const item = data[id];
+
+    assetList.push(item.nama.toLowerCase());
+
+    totalAsset++;
+
+        if(item.lokasi === 'Bunder'){
+            totalBunder++;
+        }else{
+            totalGebang++;
+        }
+
+        if(item.status === 'Dipinjam'){
+            totalPinjam++;
+        }
+
+        let statusClass = '';
+
+        if(item.status === 'Aman'){
+            statusClass = 'status-aman';
+        }
+
+        if(item.status === 'Dipinjam'){
+            statusClass = 'status-pinjam';
+        }
+
+        if(item.status === 'Rusak'){
+            statusClass = 'status-rusak';
+        }
+
+        table.innerHTML += `
+<tr>
+    <td>${no++}</td>
+    <td>${escapeHTML(item.nama)}</td>
+    <td>${item.lokasi}</td>
+    <td class="${statusClass}">${item.status}</td>
+    <td>${escapeHTML(item.pic)}</td>
+
+    <td>
+        <button onclick="editAsset('${id}')">
+            Edit
+        </button>
+
+        <button onclick="hapusAsset('${id}')"
+        style="background:red;color:white;">
+            Delete
+        </button>
+    </td>
+</tr>
+`;
+    }
+    }
+
+
+    updateDashboard();
+
+});
+
+/* REALTIME HISTORY */
+
+onValue(ref(db, 'history'), (snapshot) => {
+
+    const data = snapshot.val();
+
+    const table = document.querySelector('#historyTable tbody');
+
+    table.innerHTML = '';
+
+    if(data){
+
+        Object.entries(data)
+.reverse()
+.slice(0,50)
+.forEach(([id, item]) => {
+
+            table.innerHTML += `
+            <tr>
+                <td>
+${item.tanggal
+? new Date(item.tanggal).toLocaleString()
+: '-'}
+</td>
+                <td>${escapeHTML(item.barang)}</td>
+                <td>${item.jumlah}</td>
+                <td>${item.dari}</td>
+                <td>${item.ke}</td>
+                <td>${escapeHTML(item.pic)}</td>
+            </tr>
+            `;
+
+        });
+
+    }
+
+});
+
+/* REALTIME CHAT */
+
+onValue(ref(db, 'chat'), (snapshot) => {
+
+    const data = snapshot.val();
+
+    const chatBox = document.getElementById('chatBox');
+
+    chatBox.innerHTML = '';
+
+    if(data){
+
+        Object.entries(data)
+.reverse()
+.slice(0,100)
+.forEach(([id, item]) => {
+
+            chatBox.innerHTML += `
+            <div class="chat-item">
+                <h4>
+                    ${escapeHTML(item.nama)} - ${item.jam}
+                </h4>
+
+                <p>
+                    ${escapeHTML(item.pesan)}
+                </p>
+            </div>
+            `;
+
+        });
+
+    }
+
+});
+
+window.tambahAsset = tambahAsset;
+window.tambahHistory = tambahHistory;
+window.kirimPesan = kirimPesan;
+window.hapusAsset = hapusAsset;
+window.editAsset = editAsset;
+
+</script>
+
+</body>
+</html>
